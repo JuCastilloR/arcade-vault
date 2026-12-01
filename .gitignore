@@ -4,6 +4,8 @@
 !.playwright-mcp/screenshots/.gitkeep
 
 
+resources/*
+
 # dependencies
 /node_modules
 /.pnp
