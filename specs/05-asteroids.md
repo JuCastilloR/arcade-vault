@@ -1,6 +1,6 @@
 # SPEC 05 — Asteroids jugable en el reproductor
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Hacer jugable ASTEROIDS portando a TypeScript el juego de canvas de `resources/templates/started-games/02-asteroids`, que conserva su propio HUD y controles en el canvas y avisa a React del fin de partida, conectado al HUD, la pausa y el modal de guardado del reproductor existente y sustituyendo la entrada placeholder ROCAS del catálogo.
