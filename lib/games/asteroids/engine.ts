@@ -1,5 +1,5 @@
 // Motor de Asteroids: estado de la partida y actualización.
-// Sin dependencias de React. El dibujo y el bucle se añaden en el paso 7.
+// Sin dependencias de React: estado, actualización, dibujo y bucle.
 import type { PlayableGameProps } from "@/components/games/types";
 import { Asteroid, Bullet, Particle, PowerUp } from "./entities";
 import {
@@ -9,7 +9,7 @@ import {
   POWERUP_DURATION,
   W,
 } from "./constants";
-import type { AsteroidsInput } from "./input";
+import { createInput, type AsteroidsInput } from "./input";
 import { Ship } from "./ship";
 import { dist, rand } from "./utils";
 export type AsteroidsCallbacks = Omit<PlayableGameProps, "paused">;
@@ -211,4 +211,105 @@ export function createGame(
   }
   initGame();
   return { state, initGame, update };
+}
+// ── Dibujo ───────────────────────────────────────────────────────────────────
+function drawLifeIcon(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-Math.PI / 2);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(9, 0);
+  ctx.lineTo(-6, -5);
+  ctx.lineTo(-3, 0);
+  ctx.lineTo(-6, 5);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+function drawHUD(ctx: CanvasRenderingContext2D, state: GameState) {
+  ctx.fillStyle = "#fff";
+  ctx.font = "15px monospace";
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillText(`SCORE  ${state.score}`, 14, 26);
+  ctx.textAlign = "center";
+  ctx.fillText(`NIVEL ${state.level}`, W / 2, 26);
+  for (let i = 0; i < state.lives; i++) drawLifeIcon(ctx, W - 16 - i * 22, 18);
+  if (state.ship.tripleShot > 0) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0ff";
+    ctx.fillText(`3x  ${state.ship.tripleShot.toFixed(1)}s`, 14, 46);
+  }
+}
+function drawOverlay(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  sub: string,
+) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 46px monospace";
+  ctx.fillText(title, W / 2, H / 2 - 18);
+  ctx.font = "18px monospace";
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.fillText(sub, W / 2, H / 2 + 22);
+}
+function draw(ctx: CanvasRenderingContext2D, state: GameState): void {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  state.particles.forEach((p) => p.draw(ctx));
+  state.asteroids.forEach((a) => a.draw(ctx));
+  state.powerUps.forEach((p) => p.draw(ctx));
+  state.bullets.forEach((b) => b.draw(ctx));
+  state.ship.draw(ctx);
+  drawHUD(ctx, state);
+  if (state.status === "gameover")
+    drawOverlay(ctx, "GAME OVER", `PUNTAJE: ${state.score}`);
+}
+// ── Bucle y punto de entrada ─────────────────────────────────────────────────
+export interface AsteroidsHandle {
+  setPaused: (paused: boolean) => void;
+  stop: () => void; // cancela el requestAnimationFrame y quita los listeners
+}
+export function startAsteroids(
+  canvas: HTMLCanvasElement,
+  callbacks: AsteroidsCallbacks,
+): AsteroidsHandle {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo obtener el contexto 2D del canvas");
+  const input = createInput();
+  const game = createGame(input, callbacks);
+  let paused = false;
+  let stopped = false;
+  let lastTime: number | null = null;
+  let rafId = 0;
+  function loop(ts: number): void {
+    if (stopped) return;
+    if (paused) {
+      // Congelado: se sigue dibujando el último frame y se descarta el tiempo
+      // transcurrido para que al reanudar no haya un salto brusco.
+      lastTime = null;
+    } else {
+      const dt = lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+      game.update(dt);
+    }
+    draw(ctx!, game.state);
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+  return {
+    setPaused(value) {
+      paused = value;
+    },
+    stop() {
+      stopped = true;
+      cancelAnimationFrame(rafId);
+      input.dispose();
+    },
+  };
 }
