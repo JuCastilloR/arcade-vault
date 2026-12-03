@@ -1,6 +1,6 @@
 # SPEC 04 — Integración base de Supabase en Next.js
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 03
 > **Date:** 2026-12-01
 > **Objective:** Dejar Supabase conectado a la app Next.js (dependencias, variables de entorno, clientes de servidor y navegador, `proxy.ts` de sesión y un endpoint de salud), sin autenticación, tablas ni UI nuevas.

@@ -1,12 +1,15 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Game } from "@/lib/data";
 import { useSession } from "@/components/session-provider";
-
+import { PLAYABLE_GAMES } from "@/components/games/registry";
 export function GamePlayer({ game }: { game: Game }) {
   const { user, saveScore } = useSession();
+  // Juego real (si está en el registro); si no, simulación
+  const Playable = PLAYABLE_GAMES[game.id];
+  // Cambia en cada partida para que JUGAR DE NUEVO remonte el juego
+  const [gameKey, setGameKey] = useState(0);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [level, setLevel] = useState(1);
@@ -16,11 +19,9 @@ export function GamePlayer({ game }: { game: Game }) {
   const [nameEdit, setNameEdit] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const scoreRef = useRef(0);
-
   const name = nameEdit ?? user?.name ?? "INVITADO";
-
   useEffect(() => {
-    if (over || paused) return;
+    if (Playable || over || paused) return;
     const t = setInterval(() => {
       const next = scoreRef.current + Math.floor(10 + Math.random() * 90);
       scoreRef.current = next;
@@ -28,9 +29,9 @@ export function GamePlayer({ game }: { game: Game }) {
       if (next % 2500 < 100) setLevel((l) => l + 1);
     }, 220);
     return () => clearInterval(t);
-  }, [over, paused]);
-
+  }, [Playable, over, paused]);
   const restart = () => {
+    setGameKey((k) => k + 1);
     scoreRef.current = 0;
     setScore(0);
     setLives(3);
@@ -39,7 +40,6 @@ export function GamePlayer({ game }: { game: Game }) {
     setOver(false);
     setSaved(false);
   };
-
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
@@ -64,7 +64,14 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
         </div>
         <div className="hud-actions">
-          <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button
+            className="btn yellow"
+            onClick={(e) => {
+              setPaused((p) => !p);
+              // Sin foco en el botón, Espacio dispara en vez de reactivarlo
+              e.currentTarget.blur();
+            }}
+          >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button className="btn magenta" onClick={() => setOver(true)}>
@@ -75,16 +82,29 @@ export function GamePlayer({ game }: { game: Game }) {
           </Link>
         </div>
       </div>
-
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {Playable ? (
+            <Playable
+              key={gameKey}
+              paused={paused || over}
+              onScore={setScore}
+              onLives={setLives}
+              onLevel={setLevel}
+              onGameOver={(finalScore) => {
+                setScore(finalScore);
+                setOver(true);
+              }}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
@@ -115,7 +135,11 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-
+      {Playable && (
+        <p className="game-controls">
+          ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR
+        </p>
+      )}
       {over && (
         <div className="modal-bd">
           <div className="modal">
