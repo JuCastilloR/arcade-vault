@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GAMES, RECENT_SCORES, TOP_TODAY, type Accent } from "@/lib/data";
+import { RECENT_SCORES, TOP_TODAY, type Accent } from "@/lib/data";
+import type { GameWithStats } from "@/lib/queries";
 import { RevealScope } from "@/components/reveal-scope";
 import { FloatingSilhouettes } from "@/components/home/floating-silhouettes";
 import { FeatureIcon, type FeatureIconKind } from "@/components/home/feature-icon";
@@ -33,7 +34,6 @@ const FAQ = [
   { q: "¿CÓMO SOBREVIVEN SIN COBRAR?", a: "Es un proyecto comunitario. Si te gusta, compártelo. Esa es toda la moneda que aceptamos." },
 ];
 
-const gameTitle = (id: string) => GAMES.find((g) => g.id === id)?.title ?? id;
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
 function SectionHead({ kicker, color, title }: { kicker: string; color: Accent; title: string }) {
@@ -46,7 +46,8 @@ function SectionHead({ kicker, color, title }: { kicker: string; color: Accent; 
   );
 }
 
-export function Home() {
+export function Home({ games }: { games: GameWithStats[] }) {
+  const gameTitle = (id: string) => games.find((g) => g.id === id)?.title ?? id;
   return (
     <RevealScope className="home fade-in">
       {/* HERO */}
@@ -103,7 +104,7 @@ export function Home() {
       <section className="home-section reveal">
         <SectionHead kicker="// 02" color="cyan" title="JUEGOS DISPONIBLES AHORA" />
         <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
+          {games.slice(0, 6).map((g) => (
             <MiniCard key={g.id} game={g} />
           ))}
         </div>

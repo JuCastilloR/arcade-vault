@@ -2,9 +2,9 @@
 
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
-import type { Game } from "@/lib/data";
+import type { GameWithStats } from "@/lib/queries";
 
-export function GameCard({ game }: { game: Game }) {
+export function GameCard({ game }: { game: GameWithStats }) {
   const tiltRef = useRef<HTMLAnchorElement>(null);
 
   const onMove = (e: MouseEvent<HTMLAnchorElement>) => {
