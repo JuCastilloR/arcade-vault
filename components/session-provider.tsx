@@ -9,16 +9,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { SavedScore, SessionUser } from "@/lib/data";
+import type { SessionUser } from "@/lib/data";
 
 const USER_KEY = "av_user";
-const SCORES_KEY = "av_scores";
 
 interface SessionContextValue {
   user: SessionUser | null;
   login: (name: string) => void;
   signOut: () => void;
-  saveScore: (game: string, score: number, name?: string) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -71,29 +69,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const saveScore = useCallback(
-    (game: string, score: number, name?: string) => {
-      try {
-        const raw = localStorage.getItem(SCORES_KEY);
-        const parsed: unknown = raw ? JSON.parse(raw) : [];
-        const list: SavedScore[] = Array.isArray(parsed) ? parsed : [];
-        list.push({
-          game,
-          score,
-          name: name || user?.name || "INVITADO",
-          at: Date.now(),
-        });
-        localStorage.setItem(SCORES_KEY, JSON.stringify(list));
-      } catch {
-        // sin persistencia
-      }
-    },
-    [user],
-  );
-
   const value = useMemo(
-    () => ({ user, login, signOut, saveScore }),
-    [user, login, signOut, saveScore],
+    () => ({ user, login, signOut }),
+    [user, login, signOut],
   );
 
   return (

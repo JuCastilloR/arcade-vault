@@ -1,6 +1,6 @@
 # SPEC 06 — Tabla `games` y leaderboard reales en Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 05
 > **Date:** 2026-12-02
 > **Objective:** Mover el catálogo de juegos a una tabla `games` de Supabase y guardar las puntuaciones en una tabla `scores` mediante `POST /api/scores`, de modo que el Salón de la Fama y el Detalle del juego muestren un ranking real.

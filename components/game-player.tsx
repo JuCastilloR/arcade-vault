@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { Game } from "@/lib/data";
+import type { Game } from "@/lib/queries";
 import { useSession } from "@/components/session-provider";
 import { PLAYABLE_GAMES } from "@/components/games/registry";
+import { submitScore } from "@/lib/scores-client";
 export function GamePlayer({ game }: { game: Game }) {
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   // Juego real (si está en el registro); si no, simulación
   const Playable = PLAYABLE_GAMES[game.id];
   // Cambia en cada partida para que JUGAR DE NUEVO remonte el juego
@@ -17,7 +18,9 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   // null = sin editar: se usa el usuario de la sesión (que se carga tras montar)
   const [nameEdit, setNameEdit] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const scoreRef = useRef(0);
   const name = nameEdit ?? user?.name ?? "INVITADO";
   useEffect(() => {
@@ -38,7 +41,13 @@ export function GamePlayer({ game }: { game: Game }) {
     setLevel(1);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    setSaveStatus("idle");
+  };
+
+  const save = async () => {
+    setSaveStatus("saving");
+    const res = await submitScore(game.id, name, score);
+    setSaveStatus(res.ok ? "saved" : "error");
   };
   return (
     <div className="av-player fade-in">
@@ -146,7 +155,7 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
+            {saveStatus !== "saved" ? (
               <div className="input-row">
                 <input
                   value={name}
@@ -157,16 +166,21 @@ export function GamePlayer({ game }: { game: Game }) {
                 />
                 <button
                   className="btn yellow"
-                  onClick={() => {
-                    saveScore(game.id, score, name);
-                    setSaved(true);
-                  }}
+                  disabled={saveStatus === "saving"}
+                  onClick={save}
                 >
-                  GUARDAR PUNTUACIÓN
+                  {saveStatus === "saving"
+                    ? "GUARDANDO…"
+                    : "GUARDAR PUNTUACIÓN"}
                 </button>
               </div>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            )}
+            {saveStatus === "error" && (
+              <div className="toast-error" role="alert">
+                ▸ NO SE PUDO GUARDAR_
+              </div>
             )}
             <div className="actions">
               <button className="btn" onClick={restart}>
