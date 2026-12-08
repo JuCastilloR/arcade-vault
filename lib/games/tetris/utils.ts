@@ -1,4 +1,5 @@
 import { COLS, PIECES, ROWS } from "./constants";
+import type { Piece } from "./pieces";
 export function createBoard(): number[][] {
   return Array.from({ length: ROWS }, () => new Array<number>(COLS).fill(0));
 }
@@ -16,14 +17,9 @@ export function rotateCW(shape: number[][]): number[][] {
   }
   return result;
 }
-// Pieza uniforme entre las 8 (I, O, T, S, Z, J, L, N), centrada arriba
-export function randomPiece(): {
-  type: number;
-  shape: number[][];
-  x: number;
-  y: number;
-} {
-  const type = Math.floor(Math.random() * 8) + 1;
+// Pieza uniforme entre las 7 (I, O, T, S, Z, J, L), centrada arriba
+export function randomPiece(): Piece {
+  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
   const shape = (PIECES[type] as number[][]).map((row) => [...row]);
   return {
     type,

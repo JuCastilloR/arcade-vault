@@ -13,6 +13,6 @@ update public.games
 set id    = 'tetris',
     title = 'TETRIS',
     short = 'Encaja las piezas antes de que el techo te aplaste.',
-    long  = 'Piezas geométricas descienden desde la oscuridad, incluida una misteriosa pieza tuerca con el centro hueco. Rótalas, encástralas y limpia líneas para sobrevivir. Cada 10 líneas sube el nivel y la caída se acelera.',
+    long  = 'Piezas geométricas descienden desde la oscuridad. Rótalas, encástralas y limpia líneas para sobrevivir. Cada 10 líneas sube el nivel y la caída se acelera.',
     cover = 'cover-tetris'
 where id = 'caida';

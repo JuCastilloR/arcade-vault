@@ -12,7 +12,7 @@ SPEC 05 hizo jugable ASTEROIDS y fijó el patrón (motor TS sin React + canvas c
 Decisiones no obvias:
 
 - CAÍDA (`caida`) es el placeholder equivalente, así que se reemplaza como SPEC 05 hizo con ROCAS → ASTEROIDS. Como `scores.game_id` referencia `games(id)` sin `on update cascade`, cambiar el `id` solo funciona si no hay puntajes de `caida`; hoy `scores` está vacía y la migración lo comprueba y aborta si no lo está.
-- El template es un Tetris con una **8.ª pieza propia (N, "tuerca")**: un anillo 3×3 con hueco. Se conserva.
+- El template es un Tetris con una **8.ª pieza propia (N, "tuerca")**: un anillo 3×3 con hueco. **Se descarta en el port** (decisión del usuario durante la implementación): el juego tiene las 7 piezas clásicas.
 - Tetris no tiene vidas en el original, pero el HUD de la plataforma las muestra: el usuario decidió que Tetris tiene **una sola vida** y perderla es el fin de la partida. El registro **no** usa `lives: false`.
 - El template es una página con dos `<canvas>` (tablero 300×600 y NEXT 120×120) y HUD en el DOM. En la plataforma hay un único canvas de 800×600, así que tablero, NEXT y estadísticas se dibujan en ese canvas.
 
@@ -33,7 +33,7 @@ Estado actual del repo (ya hecho, no se rehace):
 - Actualizar `RECENT_SCORES` en `lib/data.ts`: `gameId: "caida"` → `"tetris"`.
 - Port a TypeScript en `lib/games/tetris/`: `constants.ts`, `utils.ts`, `pieces.ts`, `input.ts` y `engine.ts`.
 - `components/games/tetris-canvas.tsx` y entrada `tetris` en `components/games/registry.ts` (`controls`, sin `lives: false`).
-- Gameplay idéntico al template: tablero 10×20, 8 piezas (I, O, T, S, Z, J, L, N), rotación horaria con wall kicks, soft drop, hard drop, pieza fantasma, NEXT, puntuación, niveles y velocidad.
+- Gameplay idéntico al template: tablero 10×20, 7 piezas (I, O, T, S, Z, J, L), rotación horaria con wall kicks, soft drop, hard drop, pieza fantasma, NEXT, puntuación, niveles y velocidad.
 - HUD propio en el canvas (SCORE, LINES, LEVEL, NEXT) que convive con el HUD de React.
 
 **Fuera de alcance (para futuros specs):**
@@ -65,7 +65,7 @@ update public.games
 set id = 'tetris',
     title = 'TETRIS',
     short = 'Encaja las piezas antes de que el techo te aplaste.',
-    long = '...', -- texto final en la implementación; menciona la pieza tuerca y que cada 10 líneas sube el nivel
+    long = '...', -- texto final en la implementación; menciona que cada 10 líneas sube el nivel
     cover = 'cover-tetris'
 where id = 'caida';
 ```
@@ -112,7 +112,6 @@ export const COLORS = [
   "#e57373", // Z
   "#90caf9", // J
   "#ffb74d", // L
-  "#9e9e9e", // N (tuerca)
 ];
 export const PIECES = [
   null,
@@ -151,11 +150,6 @@ export const PIECES = [
     [7, 7, 7],
     [0, 0, 0],
   ], // L
-  [
-    [8, 8, 8],
-    [8, 0, 8],
-    [8, 8, 8],
-  ], // N
 ];
 export const W = 800;
 export const H = 600;
@@ -169,7 +163,7 @@ Disposición del canvas lógico 800×600 (decisión del usuario: el tablero va c
 
 Reglas del juego que se conservan tal cual:
 
-- Pieza nueva: tipo uniforme entre 1 y 8 (`Math.floor(Math.random() * 8) + 1`), con `x = floor(COLS/2) - floor(ancho/2)` y `y = 0`. Se genera la siguiente (`next`) al aparecer la actual.
+- Pieza nueva: tipo uniforme entre 1 y 7 (`Math.floor(Math.random() * (PIECES.length - 1)) + 1`), con `x = floor(COLS/2) - floor(ancho/2)` y `y = 0`. Se genera la siguiente (`next`) al aparecer la actual.
 - Rotación horaria con wall kicks `[0, -1, 1, -2, 2]` en x; si ninguno cabe, no gira.
 - Caída automática cada `dropInterval = max(100, 1000 − (level − 1) × 90)` ms (1000 ms en nivel 1; 100 ms desde el nivel 11). El acumulador se reinicia en cada paso y la caída automática no da puntos.
 - Soft drop (↓): baja una fila y suma 1 punto; si no puede bajar, fija la pieza.
@@ -221,7 +215,7 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` lo relativo a component
 - [ ] El HUD de React muestra el mismo puntaje, nivel y vidas que el juego: al empezar `0`, nivel `01` y 1 vida.
 - [ ] El tablero (300×600) queda centrado horizontalmente en el canvas (`x = 250..550`) y NEXT aparece a su derecha, no alineado con el borde superior del tablero.
 - [ ] El canvas muestra SCORE, LINES y LEVEL, que coinciden con el HUD de React en puntaje y nivel.
-- [ ] Aparecen las 8 piezas, incluida la tuerca N gris (`#9e9e9e`) de 3×3 con hueco central, y NEXT muestra siempre la pieza que sale a continuación.
+- [ ] Aparecen las 7 piezas (I, O, T, S, Z, J, L) y ninguna otra, y NEXT muestra siempre la pieza que sale a continuación.
 - [ ] ← y → mueven la pieza una columna sin salirse del tablero; mantener la tecla pulsada repite el movimiento.
 - [ ] ↑ y X giran la pieza en sentido horario; junto a una pared el giro se desplaza ±1 o ±2 columnas cuando cabe, y si no cabe la pieza no gira.
 - [ ] ↓ baja una fila y suma exactamente 1 punto; con la pieza apoyada, ↓ la fija.
@@ -248,7 +242,7 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` lo relativo a component
 
 - **Sí:** reemplazar CAÍDA por TETRIS (nuevo `id` `tetris`), a elección del usuario, con migración `update` nueva. **No:** añadirlo como juego nuevo, que dejaría dos entradas casi idénticas y un placeholder simulado, ni editar la migración ya aplicada.
 - **Sí:** cambiar el `id` con `update` protegido por una guarda, porque `scores` está vacía hoy. **No:** insertar el nuevo y borrar el viejo, innecesario sin puntajes; si en el futuro hubiera filas de `caida`, la migración aborta en vez de perderlas.
-- **Sí:** gameplay idéntico al template, incluida la pieza N (tuerca), fantasma y NEXT, a elección del usuario. **No:** quitar la tuerca ni adoptar mecánicas modernas (hold, bolsa de 7, SRS), que cambian el juego.
+- **Sí:** gameplay idéntico al template (fantasma, NEXT, puntuación, niveles) con las 7 piezas clásicas; la pieza N (tuerca) se descarta por decisión del usuario durante la implementación. **No:** adoptar mecánicas modernas (hold, bolsa de 7, SRS), que cambian el juego.
 - **Sí:** quitar `P`, Reiniciar, overlay y el cambio de tema, porque React posee pausa y reinicio y la app tiene una sola estética. **No:** conservar el modo claro, que choca con el marco CRT.
 - **Sí:** tablero centrado en el canvas y NEXT a la derecha sin alinear, a elección del usuario. **No:** pegar todo a la izquierda.
 - **Sí:** SCORE/LINES/LEVEL dibujados a la izquierda del tablero (decisión por defecto, no confirmada), coherente con el HUD propio de ASTEROIDS. **No:** solo el HUD de React, que no muestra LINES.

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { AsteroidsCanvas } from "./asteroids-canvas";
+import { TetrisCanvas } from "./tetris-canvas";
 import type { PlayableGameProps } from "./types";
 export interface PlayableGame {
   component: ComponentType<PlayableGameProps>;
@@ -12,5 +13,9 @@ export const PLAYABLE_GAMES: Record<string, PlayableGame> = {
   asteroids: {
     component: AsteroidsCanvas,
     controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR",
+  },
+  tetris: {
+    component: TetrisCanvas,
+    controls: "← → MOVER · ↑ ROTAR · ↓ BAJAR · ESPACIO CAÍDA",
   },
 };

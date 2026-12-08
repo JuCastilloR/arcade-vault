@@ -14,7 +14,6 @@ export const COLORS: (string | null)[] = [
   "#e57373", // Z
   "#90caf9", // J
   "#ffb74d", // L
-  "#9e9e9e", // N (tuerca)
 ];
 export const PIECES: (number[][] | null)[] = [
   null,
@@ -53,11 +52,6 @@ export const PIECES: (number[][] | null)[] = [
     [7, 7, 7],
     [0, 0, 0],
   ], // L
-  [
-    [8, 8, 8],
-    [8, 0, 8],
-    [8, 8, 8],
-  ], // N
 ];
 // Color de la cuadrícula (--grid-line del template en modo oscuro)
 export const GRID_LINE = "#22222e";
