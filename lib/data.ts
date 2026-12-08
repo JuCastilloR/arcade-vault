@@ -32,7 +32,7 @@ export interface TopPlayer {
 }
 
 export const RECENT_SCORES: RecentScore[] = [
-  { player: "NEONFOX", gameId: "caida", score: 184220, ago: "hace 2 min", color: "magenta" },
+  { player: "NEONFOX", gameId: "tetris", score: 184220, ago: "hace 2 min", color: "magenta" },
   { player: "PX_KAI", gameId: "gloton", score: 96400, ago: "hace 5 min", color: "yellow" },
   { player: "Z3R0COOL", gameId: "invasores", score: 54190, ago: "hace 8 min", color: "green" },
   { player: "VAULT_07", gameId: "asteroids", score: 41200, ago: "hace 12 min", color: "cyan" },

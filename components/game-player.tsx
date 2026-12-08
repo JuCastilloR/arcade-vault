@@ -8,7 +8,8 @@ import { submitScore } from "@/lib/scores-client";
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
   // Juego real (si está en el registro); si no, simulación
-  const Playable = PLAYABLE_GAMES[game.id];
+  const playable = PLAYABLE_GAMES[game.id];
+  const Playable = playable?.component;
   // Cambia en cada partida para que JUGAR DE NUEVO remonte el juego
   const [gameKey, setGameKey] = useState(0);
   const [score, setScore] = useState(0);
@@ -43,7 +44,6 @@ export function GamePlayer({ game }: { game: Game }) {
     setOver(false);
     setSaveStatus("idle");
   };
-
   const save = async () => {
     setSaveStatus("saving");
     const res = await submitScore(game.id, name, score);
@@ -63,10 +63,12 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-          </div>
+          {playable?.lives !== false && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
@@ -144,11 +146,7 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-      {Playable && (
-        <p className="game-controls">
-          ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR
-        </p>
-      )}
+      {playable && <p className="game-controls">{playable.controls}</p>}
       {over && (
         <div className="modal-bd">
           <div className="modal">
