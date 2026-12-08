@@ -1,6 +1,6 @@
 # SPEC 07 — TETRIS jugable en el reproductor
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06
 > **Date:** 2026-12-07
 > **Objective:** Portar a TypeScript el Tetris de `resources/templates/started-games/03-tetris` como juego jugable con leaderboard, reemplazando el placeholder CAÍDA del catálogo.
